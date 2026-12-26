@@ -3,8 +3,8 @@
 Point of sale for a mobile phone shop, with Firebase sign-in and Firestore sync.
 
 ## Folders
-- `public/index.html`: web POS
-- `public/backoffice.html`: back office (same login and data)
+- `public/index.html`: back office (no sales screen)
+- `public/backoffice.html`, `index.html`: copies of the back office
 - `desktop/`: Windows app source, with WhatsApp sending
 - `firestore.rules`, `firebase.json`, `.firebaserc`: Firebase settings
 
@@ -17,7 +17,7 @@ Point of sale for a mobile phone shop, with Firebase sign-in and Firestore sync.
     firebase login
     firebase deploy
 
-The back office is then at `/backoffice.html` on your site.
+The back office is then at your site address.
 
 ## Build the Windows app (needs Node.js and Git)
     cd desktop
