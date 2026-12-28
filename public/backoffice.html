@@ -162,6 +162,8 @@ table.cards tr{border-top:1px solid var(--bd);padding:8px 4px}table.cards td{dis
 const K="mobipos1_bo",$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const m=n=>(+n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const wipe=()=>{try{Object.keys(localStorage).filter(k=>k.startsWith("mobipos1_bo")).forEach(k=>localStorage.removeItem(k))}catch(x){}};
+let fresh=false;try{if(!localStorage.getItem("mobix_bo_reset2")){wipe();localStorage.setItem("mobix_bo_reset2","1");fresh=true}}catch(x){}
 let D=null;try{D=JSON.parse(localStorage.getItem(K))}catch(x){}
 D=D||{shop:"",n:100,u:[],i:[],c:[],s:[],b:[],g:[],t:[],p:[]};
 {const used=JSON.stringify([D.b,D.g,D.t,D.p,D.h]),free=x=>!new RegExp('"(i|c|s|sup)":'+x.id+'[,}]').test(used),
@@ -255,7 +257,7 @@ const cur=FB&&FB.currentUser,setup=signed&&(!D.acc||!users.length);
 const form=!signed?(!FB?`<h2>Connect to the internet</h2><p>Sign-in needs a connection the first time. Then reload this page.</p>`:`<h2>${mk?"Create your shop account":"Sign in to your shop"}</h2>${fld("a_mail","Email ID","email","autocomplete=username autofocus")}${mk?fld("a_shop","Shop name","text")+fld("a_name","Admin name","text"):""}${fld("a_pw",mk?"Password (8 or more characters)":"Password","password",mk?"minlength=8 autocomplete=new-password":"autocomplete=current-password")}${mk?fld("a_pw2","Confirm password","password","autocomplete=new-password")+fld("a_pin","Admin passcode (4 to 6 digits)","password",PIN):""}<button class=lxgo>${mk?"Create account":"Sign in"}</button><p class=lxm><button type=button id=mk>${mk?"I already have an account":"Create account"}</button>${mk?"":"<button type=button id=rp>Forgot password?</button>"}</p>`)
 :SY.loading&&(!D.acc||!users.length)?`<h2>Loading your shop…</h2><p>${e(SY.err||"Getting your data from the cloud.")}</p><p class=lxm><button type=button id=so>Sign out</button></p>`:setup?`<h2>Set up your shop</h2>${fld("a_shop","Shop name","text")}${fld("a_name","Your name","text")}${fld("a_pin","Passcode (4 to 6 digits)","password",PIN)}<button class=lxgo>Open back office</button><p class=lxm><button type=button id=so>Sign out</button></p>`
 :`<h2>Who is signing in?</h2><div class=lxu>${users.map(u=>`<button type=button class="${u.id==pick?"on":""}" data-u=${u.id}>${av(u.name)}<span>${e(u.name)}</span><small>${u.role}</small></button>`).join("")}</div>${fld("a_pin","Passcode","password",PIN+" autofocus")}<button class=lxgo>Unlock</button><p class=lxm><button type=button id=fg>Forgot passcode?</button><button type=button id=so>Sign out of shop account</button></p>`;
-$("#app").innerHTML=`<div class=lx><section class=lxa><img class=lxlogo src="${LOGO}" alt="Mobix POS"><div><h1>${e(D.shop||"Welcome to Mobix")}</h1><p>Stock, customers, bills and reports in one place.</p></div><div class=lxb aria-hidden=true><s></s><s></s><s></s><s></s><s></s></div></section><section class=lxf><form id=lf>${form}</form></section></div>`;
+$("#app").innerHTML=`<div class=lx><section class=lxa><img class=lxlogo src="${LOGO}" alt="Mobix POS"><div><h1>${e(FB&&FB.currentUser&&D.acc&&D.shop||"Mobix")}</h1><p>Stock, customers, bills and reports in one place.</p></div><div class=lxb aria-hidden=true><s></s><s></s><s></s><s></s><s></s></div></section><section class=lxf><form id=lf>${form}</form></section></div>`;
 $$("[data-u]").forEach(b=>b.onclick=()=>{pick=+b.dataset.u;login()});
 const on=(i,f)=>{if($(i))$(i).onclick=f};
 on("#mk",()=>{mk=!mk;login()});
@@ -493,5 +495,10 @@ A.day=()=>dh(`<h3>${D.day?"Day open since "+D.day.at:"Day is closed"}</h3><p>${D
 for(const k of ["pay","rp","cs","ps","ret"]){const run=A[k];A[k]=x=>D.day?run(x):A.open()}
 /* CARD ROWS ON SMALL SCREENS */
 new MutationObserver(()=>{for(const t of document.querySelectorAll("main table:not(.cards),dialog table:not(.cards)")){const h=t.querySelector("tr");if(!h||!h.querySelector("th"))continue;if(t.querySelector("td[colspan]")&&t.rows.length<3)continue;h.classList.add("hdr");const l=[...h.children].map(c=>c.textContent.trim());for(const r of t.querySelectorAll("tr"))if(r!==h)[...r.children].forEach((c,i)=>{if(l[i]&&c.colSpan==1)c.dataset.l=l[i]});t.classList.add("cards")}}).observe(document.body,{childList:true,subtree:true});
+/* CLEAR SAVED LOGIN */
+if(fresh&&FB)FB.signOut();
+let armed=0;const rm=document.createElement("button");rm.type="button";rm.className="pill";rm.textContent="Remove saved login";rm.style.cssText="position:fixed;right:12px;bottom:12px;z-index:60";rm.hidden=true;document.body.append(rm);
+rm.onclick=async()=>{if(!armed){armed=1;rm.textContent="Tap again to remove";setTimeout(()=>{armed=0;rm.textContent="Remove saved login"},4000);return}try{if(FB)await FB.signOut()}catch(x){}wipe();location.reload()};
+setInterval(()=>{rm.hidden=!(!me&&(D.acc||(FB&&FB.currentUser)))},500);
 R();
 </script></body></html>
